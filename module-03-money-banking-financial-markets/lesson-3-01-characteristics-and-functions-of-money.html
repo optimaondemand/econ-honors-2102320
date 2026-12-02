@@ -563,6 +563,17 @@ body.reading-open{overflow:hidden}
 .kv .kvi b{font-family:var(--head)}
 .fl .flw{margin:6px 0 0;font:16px/1.5 var(--ui)}
 .fl .flw .fp{color:var(--ink2);font-size:14px;margin:0 4px}
+
+/* flip set (Tap to reveal) */
+.flipg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.flipc{display:block;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 10px 12px;font:15px/1.4 var(--ui);color:var(--ink);cursor:pointer}
+.flipc:hover{border-color:var(--acc)}
+.flipc .fk{display:block;font:700 11px var(--mono);letter-spacing:.06em;color:var(--hi-d);margin-bottom:6px}
+.flipc .ff{display:block;font:700 18px var(--head)}
+.flipc .fb{display:none;font-size:14px;line-height:1.45;text-align:left}
+.flipc.on{background:var(--hi-f);border-color:var(--hi)}
+.flipc.on .ff{display:none}
+.flipc.on .fb{display:block}
 </style>
 </head>
 <body class="">
@@ -631,6 +642,9 @@ body.reading-open{overflow:hidden}
   <div class="wrow" style="margin-top:10px"><button class="btn ghost small" id="mtReset" type="button">Reset</button></div></div>
 
 <div class="card acc" data-book="after:c3_1"><div class="label">TRY IT · NAME THE FUNCTION</div><p class="instr">Which function of money is at work in each example?</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c3"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Medium of exchange</span><span class="fb">Replaces barter and its &quot;double coincidence of wants&quot; problem.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Unit of account</span><span class="fb">A common measuring stick, so a $50 pair of shoes and $2-per-pound apples are instantly comparable.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Store of value</span><span class="fb">Lets you save today&#x27;s purchasing power for tomorrow, though inflation erodes this over time.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Standard of deferred payment</span><span class="fb">Makes mortgages, credit cards, and student loans possible by letting people promise future money for something today.</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c3"><div class="label">Key Vocabulary</div><p class="kvi"><b>Durability</b> &mdash; the ability of money to withstand physical use without wearing out.</p><p class="kvi"><b>Corrosion</b> &mdash; the gradual destruction of a material through chemical reactions with the environment.</p><p class="kvi"><b>Counterfeit</b> &mdash; a fake version of money or goods made to deceive people.</p><p class="kvi"><b>Portability</b> &mdash; the ease with which money can be carried and transferred.</p><p class="kvi"><b>Rai Stones</b> &mdash; large stone disks once used as currency on the island of Yap.</p><p class="kvi"><b>Banknote</b> &mdash; paper currency issued by a government or central bank.</p><p class="kvi"><b>Divisibility</b> &mdash; the ability of money to be broken into smaller units.</p><p class="kvi"><b>Denomination</b> &mdash; the face value printed on a coin or bill.</p><p class="kvi"><b>Uniformity</b> &mdash; the consistency that gives each unit of the same money equal value.</p><p class="kvi"><b>Watermark</b> &mdash; a hidden design embedded in currency to prevent forgery.</p><p class="kvi"><b>Limited Supply</b> &mdash; the restriction on how much money is available, to maintain its value.</p><p class="kvi"><b>Hyperinflation</b> &mdash; an extreme rise in prices that rapidly destroys purchasing power.</p><p class="kvi"><b>Acceptability</b> &mdash; general agreement among people to use something as valid payment.</p><p class="kvi"><b>Global Reserve Currency</b> &mdash; a widely trusted currency held by central banks for international trade.</p><p class="kvi"><b>Commodity Money</b> &mdash; currency with value because it&#x27;s made of a materially valuable substance.</p><p class="kvi"><b>Fluctuate</b> &mdash; to change or vary in level or value over time.</p><p class="kvi"><b>Fiat Money</b> &mdash; government-declared money valued through trust, not intrinsic worth.</p><p class="kvi"><b>Intrinsic</b> &mdash; belonging naturally to something, an essential quality.</p><p class="kvi"><b>Legal Tender</b> &mdash; officially recognized money that must be accepted for debts.</p><p class="kvi"><b>Medium of Exchange</b> &mdash; money&#x27;s role in facilitating trade by replacing barter.</p><p class="kvi"><b>Barter</b> &mdash; the direct exchange of goods and services without money.</p><p class="kvi"><b>Multinational Corporation</b> &mdash; a company operating in multiple countries.</p><p class="kvi"><b>Unit of Account</b> &mdash; a standard measure of value allowing prices to be compared.</p><p class="kvi"><b>Commodity</b> &mdash; a raw material or primary good tradeable on the market.</p><p class="kvi"><b>Store of Value</b> &mdash; money&#x27;s ability to hold worth over time so it can be saved.</p><p class="kvi"><b>Purchasing Power</b> &mdash; the amount of goods and services a given amount of money can buy.</p><p class="kvi"><b>Standard of Deferred Payment</b> &mdash; money&#x27;s function allowing borrowing and future repayment.</p><p class="kvi"><b>Credit</b> &mdash; borrowing money now with a promise of repayment later.</p><p class="kvi"><b>Indispensable</b> &mdash; absolutely necessary or essential.</p></div>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Money Matters</h2></div></div>
@@ -1511,8 +1525,19 @@ function matchBoot() {
   build();
 }
 const matchAct = () => ["MATCH IT · WHICH CHARACTERISTIC?", `${mtDone.size} of ${MT.pairs.length} matched`];
-function lessonBoot() { matchBoot(); }
-function lessonNbActs() { return [matchAct()]; }
+function lessonBoot() { matchBoot(); flipBoot(); }
+function lessonNbActs() {
+  return [matchAct(),
+    ['Tap to reveal: the four functions of money', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]];
+}
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
+}
 
 HASBOOK && bootReader();
 $$('[data-rows]').forEach(rowsWidget);

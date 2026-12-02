@@ -556,6 +556,17 @@ body.reading-open{overflow:hidden}
 .kv .kvi b{font-family:var(--head)}
 .fl .flw{margin:6px 0 0;font:16px/1.5 var(--ui)}
 .fl .flw .fp{color:var(--ink2);font-size:14px;margin:0 4px}
+
+/* flip set (Tap to reveal) */
+.flipg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.flipc{display:block;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 10px 12px;font:15px/1.4 var(--ui);color:var(--ink);cursor:pointer}
+.flipc:hover{border-color:var(--acc)}
+.flipc .fk{display:block;font:700 11px var(--mono);letter-spacing:.06em;color:var(--hi-d);margin-bottom:6px}
+.flipc .ff{display:block;font:700 18px var(--head)}
+.flipc .fb{display:none;font-size:14px;line-height:1.45;text-align:left}
+.flipc.on{background:var(--hi-f);border-color:var(--hi)}
+.flipc.on .ff{display:none}
+.flipc.on .fb{display:block}
 </style>
 </head>
 <body class="">
@@ -628,6 +639,9 @@ body.reading-open{overflow:hidden}
 
 <div class="card acc fl" data-book="after:c4_1"><div class="label">Foreign Language Vocabulary</div><p class="instr">This lesson uses a word from another language. It appears in italics in the text. Hover over it for a quick definition, or tap the speaker to hear it said.</p><p class="flw"><b><em>De Facto</em></b> <span class="fp">/day FAK-toh/</span> Latin for &quot;in fact.&quot; True in practice, even if it is not the official rule.</p></div>
 <div class="card acc" data-book="plate:c4"><div class="label">WHICH DIRECTION IS THIS?</div><p class="instr">The Fed announces it will raise the federal funds rate and begin selling Treasury securities to fight rising inflation. Where does this fall?</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c2"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Federal funds rate</span><span class="fb">The rate banks charge each other overnight, which ripples out to every other interest rate in the economy.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Open market operations</span><span class="fb">Buying or selling government securities to add or remove money from circulation.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Quantitative easing</span><span class="fb">What the Fed&#x27;s purchase of trillions in bonds during COVID-19 was called.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Reserve requirements</span><span class="fb">The share of deposits banks were once required to hold back rather than lend. The Fed reduced it to zero percent in March 2020, so it no longer limits bank lending.</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">Key Vocabulary</div><p class="kvi"><b>Recurring</b> &mdash; happening repeatedly or over regular intervals.</p><p class="kvi"><b>Liquidity</b> &mdash; the ease with which an asset can be quickly converted into cash.</p><p class="kvi"><b>Fragmented</b> &mdash; broken into separate parts, lacking unity or coordination.</p><p class="kvi"><b>Money Supply</b> &mdash; the total amount of money circulating in an economy.</p><p class="kvi"><b>Monetary Policy</b> &mdash; how a central bank manages money supply and interest rates to influence the economy.</p><p class="kvi"><b>Turmoil</b> &mdash; a state of great confusion, disorder, or instability.</p><p class="kvi"><b>Insolvency</b> &mdash; the inability to pay debts when they are due.</p><p class="kvi"><b>Insulate</b> &mdash; to protect from outside influence or impact.</p><p class="kvi"><b>Interest Rates</b> &mdash; the cost of borrowing money, as a percentage of the loan.</p><p class="kvi"><b>Transparency</b> &mdash; being open and clear so decisions can be understood by others.</p><p class="kvi"><b>Inflation</b> &mdash; a general rise in prices that reduces the purchasing power of money.</p><p class="kvi"><b>Federal Funds Rate</b> &mdash; the rate at which banks lend to each other overnight.</p><p class="kvi"><b>Open Market Operations</b> &mdash; the central bank buying or selling government securities to influence the money supply.</p><p class="kvi"><b>Securities</b> &mdash; financial instruments such as stocks or bonds.</p><p class="kvi"><b>Reserve Requirements</b> &mdash; the percentage of deposits banks were once required to keep on hand rather than lend. Set to zero percent in March 2020.</p><p class="kvi"><b>Expansionary / Contractionary Monetary Policy</b> &mdash; actions to increase money supply and lower rates to boost growth, or reduce money supply and raise rates to slow inflation.</p><p class="kvi"><b>Succession</b> &mdash; one person or institution taking over a role after another.</p><p class="kvi"><b>Bretton Woods Agreements</b> &mdash; 1944 agreements creating a global monetary system tied to the U.S. dollar; established the IMF and World Bank.</p><p class="kvi"><b>Reverberate</b> &mdash; to spread widely and cause continuing effects.</p><p class="kvi"><b>Bonds</b> &mdash; debt securities where investors lend money for regular interest and eventual repayment.</p><p class="kvi"><b>Balance-of-Payments</b> &mdash; a record of all financial transactions between one country and the rest of the world.</p><p class="kvi"><b>International Monetary Fund (IMF)</b> &mdash; a global organization providing financial assistance and guidance to countries in need.</p><p class="kvi"><b>Exports</b> &mdash; goods and services produced in one country and sold to another.</p><p class="kvi"><b>Global Investment Flows</b> &mdash; the movement of investment money across countries and markets.</p><p class="kvi"><b>Financial Outflow</b> &mdash; money leaving a country or company, often from investment withdrawals.</p><p class="kvi"><b>De Facto</b> &mdash; existing in practice, even if not officially recognized.</p><p class="kvi"><b>Backlash</b> &mdash; a strong negative reaction to a policy or event.</p><p class="kvi"><b>Stagflation</b> &mdash; high inflation and high unemployment occurring at the same time.</p><p class="kvi"><b>Globalization</b> &mdash; the increasing interconnectedness of economies and societies worldwide.</p><p class="kvi"><b>Central Bank Digital Currencies (CBDCs)</b> &mdash; digital forms of a country&#x27;s official currency issued by its central bank.</p><p class="kvi"><b>Algorithmic Trading</b> &mdash; computer programs automatically buying and selling assets based on set rules.</p><p class="kvi"><b>Mortgage-Backed Securities</b> &mdash; investments made of bundled home loans.</p><p class="kvi"><b>Credit Default Swaps</b> &mdash; financial contracts that act like insurance against a borrower&#x27;s default.</p></div>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Bank of Banks</h2></div></div>
@@ -1497,8 +1511,19 @@ function commitBoot() {
   sync();
 }
 const commitAct = () => { const c = store.get('commit') || {}; return ["COMMIT, THEN CHECK · INDEPENDENT BUT ACCOUNTABLE", c.shown ? 'My reason: ' + (c.text || '').trim() : (c.text ? 'Written, not checked' : 'Not tried')]; };
-function lessonBoot() { commitBoot(); }
-function lessonNbActs() { return [commitAct()]; }
+function lessonBoot() { commitBoot(); flipBoot(); }
+function lessonNbActs() {
+  return [commitAct(),
+    ['Tap to reveal: the Fed\'s tools', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]];
+}
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
+}
 
 HASBOOK && bootReader();
 $$('[data-rows]').forEach(rowsWidget);

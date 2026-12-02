@@ -553,6 +553,17 @@ body.reading-open{overflow:hidden}
 .kv .kvi b{font-family:var(--head)}
 .fl .flw{margin:6px 0 0;font:16px/1.5 var(--ui)}
 .fl .flw .fp{color:var(--ink2);font-size:14px;margin:0 4px}
+
+/* flip set (Tap to reveal) */
+.flipg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.flipc{display:block;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 10px 12px;font:15px/1.4 var(--ui);color:var(--ink);cursor:pointer}
+.flipc:hover{border-color:var(--acc)}
+.flipc .fk{display:block;font:700 11px var(--mono);letter-spacing:.06em;color:var(--hi-d);margin-bottom:6px}
+.flipc .ff{display:block;font:700 18px var(--head)}
+.flipc .fb{display:none;font-size:14px;line-height:1.45;text-align:left}
+.flipc.on{background:var(--hi-f);border-color:var(--hi)}
+.flipc.on .ff{display:none}
+.flipc.on .fb{display:block}
 </style>
 </head>
 <body class="">
@@ -617,6 +628,9 @@ body.reading-open{overflow:hidden}
 <div class="sub"></div><div class="mctl"></div></div>
 <div class="card acc" data-book="plate:c3"><div class="label">SORT IT · RISK AND RETURN</div><p class="instr">Every investment has a risk-return profile. Decide where each one sits.</p><div class="rows" data-rows="w1"></div></div>
 <div class="card acc" data-book="plate:c4"><div class="label">TRY IT · NAME THE INSTITUTION OR TOOL</div><p class="instr">Which institution or financial tool fits each situation?</p><div class="rows" data-rows="w2"></div></div>
+<div class="card acc" data-book="plate:c1"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Commercial banks</span><span class="fb">Chase, Bank of America, and Wells Fargo offer the full range of consumer and business services: checking, savings, loans, mortgages, credit cards.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Credit unions</span><span class="fb">Nonprofit cooperatives owned by their own members, which lets them return profits as lower fees and better rates in exchange for a smaller footprint.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Investment banks</span><span class="fb">Goldman Sachs and Morgan Stanley don&#x27;t serve everyday consumers. They help corporations and governments raise capital through underwriting new securities and advise on mergers and acquisitions.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Mutual funds</span><span class="fb">Along with insurance companies and pension funds, they round out the system, channeling savings into productive investment and managing risk at scale.</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">Key Vocabulary</div><p class="kvi"><b>Credit Union</b> &mdash; a member-owned financial cooperative, often with lower fees and better rates than commercial banks.</p><p class="kvi"><b>Nonprofit</b> &mdash; an organization operating for purposes other than profit, reinvesting earnings into its mission.</p><p class="kvi"><b>Investment Bank</b> &mdash; a financial institution that helps companies and governments raise capital and advises on mergers.</p><p class="kvi"><b>Underwriting</b> &mdash; assessing and assuming the risk of issuing new securities on behalf of a company.</p><p class="kvi"><b>Mergers and Acquisitions</b> &mdash; combining companies, or one company purchasing another, for growth or strategic goals.</p><p class="kvi"><b>Mutual Funds</b> &mdash; investment vehicles pooling money from many investors into a diversified portfolio.</p><p class="kvi"><b>Pension Funds</b> &mdash; funds that manage retirement savings on behalf of employees.</p><p class="kvi"><b>Portfolio</b> &mdash; a collection of financial assets held by an individual or institution.</p><p class="kvi"><b>Fixed / Variable Interest Rate</b> &mdash; a rate that stays constant, or one that changes with market conditions.</p><p class="kvi"><b>Deplete</b> &mdash; to reduce or use up financial resources or funds.</p><p class="kvi"><b>Securitizing</b> &mdash; pooling loans or assets and selling them as securities to investors.</p><p class="kvi"><b>Revolving Credit</b> &mdash; credit that allows borrowing, repaying, and re-borrowing up to a set limit.</p><p class="kvi"><b>Fluctuation</b> &mdash; a variation in the value, price, or rate of a financial asset over time.</p><p class="kvi"><b>Underpin</b> &mdash; to provide support or a foundation for a financial system or structure.</p><p class="kvi"><b>Certificates of Deposit (CDs)</b> &mdash; time-deposit accounts paying a fixed rate in exchange for leaving funds untouched.</p><p class="kvi"><b>Brokerage Accounts</b> &mdash; accounts allowing investors to buy, sell, and hold securities.</p><p class="kvi"><b>401(k)</b> &mdash; an employer-sponsored retirement savings plan using pre-tax contributions.</p><p class="kvi"><b>Individual Retirement Accounts (IRAs)</b> &mdash; personal retirement accounts with tax advantages.</p><p class="kvi"><b>Exchange-Traded Funds (ETFs)</b> &mdash; funds traded on exchanges holding a diversified collection of assets.</p><p class="kvi"><b>Risk-Return Profile</b> &mdash; the relationship between an investment&#x27;s potential risk and expected return.</p><p class="kvi"><b>Equity Markets</b> &mdash; markets where shares of company ownership (stocks) are issued and traded.</p><p class="kvi"><b>S&amp;P 500</b> &mdash; a stock index tracking 500 of the largest publicly traded U.S. companies.</p><p class="kvi"><b>Diversification</b> &mdash; spreading investments across different assets to reduce overall risk.</p><p class="kvi"><b>Mitigate</b> &mdash; to reduce, manage, or offset financial risk or loss.</p><p class="kvi"><b>Real Estate Investment Trusts (REITs)</b> &mdash; companies owning or financing income-producing real estate, sold in shares.</p><p class="kvi"><b>Democratize</b> &mdash; to make financial services or investments accessible to a broader population.</p></div>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Financial Fundamentals</h2></div></div>
@@ -1472,6 +1486,17 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
+}
+function lessonBoot() { flipBoot(); }
+function lessonNbActs() { return [['Tap to reveal: the financial institutions', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]]; }
 
 HASBOOK && bootReader();
 $$('[data-rows]').forEach(rowsWidget);
