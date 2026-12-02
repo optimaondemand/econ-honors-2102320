@@ -615,6 +615,17 @@ body.reading-open{overflow:hidden}
 .commit .cm-rev{margin-top:12px;padding:10px 14px;background:var(--hi-f);border-left:3px solid var(--hi);border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.5}
 .commit .cm-rev[hidden]{display:none}
 
+/* flip set (Tap to reveal) */
+.fl{display:grid;gap:10px}
+.fl .fc{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.fl .fc:hover{border-color:var(--acc)}
+.fl .fc .k{display:block;font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--hi-d);margin-bottom:6px}
+.fl .fc .f{display:block;font:900 19px/1.2 var(--head)}
+.fl .fc .bk{display:none;font:15px/1.5 var(--ui);margin-top:8px;color:var(--ink)}
+.fl .fc.on{background:var(--acc-f);border-color:var(--acc)}
+.fl .fc.on .bk{display:block;animation:flipin .45s ease both}
+.fl .fc.on .k{opacity:.5}
+@keyframes flipin{from{opacity:0;transform:rotateX(70deg)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body class="">
@@ -769,6 +780,14 @@ body.reading-open{overflow:hidden}
   <div class="label">Classify the points</div>
   <div class="ppc" id="ppcMain"></div>
 </div>
+<div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Scarcity</span><span class="bk">Resources are always limited while wants keep expanding. It is permanent, the starting point of all economics, and different from a shortage.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Shortage</span><span class="bk">A temporary lack of one product. It is not the same thing as scarcity, which no amount of innovation removes.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Opportunity cost</span><span class="bk">The value of the next-best alternative given up when a choice is made. It is bigger than the money spent.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Cost-benefit analysis and utility</span><span class="bk">Cost-benefit analysis weighs what is gained against what is lost. Utility is the satisfaction a choice gives, and different utility explains why two people facing the same trade-off can choose differently.</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 </section><section class="step" data-step="4">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Reel Choices and the PPC</h2></div></div>
   <div class="dbl"></div>
@@ -1739,11 +1758,14 @@ function ppcDraw() {
   $('#ppcReset', root).onclick = () => { store.set('ppc', {}); ppcSel = null; ppcShift = false; ppcDraw(); updateNb(); };
 }
 
+let flOpen = new Set(store.get('flOpen') || []);
+
 function lessonNbActs() {
   const c = store.get('commit') || {}, st = store.get('ppc') || {}, n = Object.values(st).filter(r => r.ok).length;
   return [
     ['Commit, then check: same trade-off, different choice', c.shown ? 'My reason: ' + (c.text || '').trim() : (c.text ? 'Written, not checked' : 'Not tried')],
-    ['Production possibilities curve: classify the points', Object.keys(st).length ? `${n} of 4 points classified correctly` : 'Not tried']
+    ['Production possibilities curve: classify the points', Object.keys(st).length ? `${n} of 4 points classified correctly` : 'Not tried'],
+    ['Tap to reveal', `${flOpen.size} of 4 cards opened`]
   ];
 }
 
@@ -1753,6 +1775,11 @@ function lessonBoot() {
   $$('.ppc-top').forEach(el => {
     el.innerHTML = `<div class="label">The diagram</div><p class="cap">This economy produces only two kinds of goods: <b>Consumer Goods</b> and <b>Capital Goods</b>. The curve shows every combination the economy can produce at full, efficient use of its current resources and technology.</p>` + ppcSvg(false, null);
   });
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
 
 

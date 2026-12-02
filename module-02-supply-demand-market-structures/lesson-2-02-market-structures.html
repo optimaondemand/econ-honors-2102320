@@ -639,6 +639,14 @@ body.reading-open{overflow:hidden}
   <div class="mt-say" id="odSay"></div>
   <div class="wrow" style="margin-top:10px"><button class="btn ghost small" id="odReset" type="button">Reset</button></div></div>
 <div class="card acc" data-book="plate:c4"><div class="label">TRY IT · NAME THE STRUCTURE</div><p class="instr">Classify each example into one of the four market structures.</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Perfect competition</span><span class="bk">A huge number of small firms selling undifferentiated products, so each is a "price taker." Wheat and corn come closest in the real world.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Monopolistic competition</span><span class="bk">Many firms that differentiate through branding, quality, or ambiance, which gives limited pricing power: restaurants, clothing brands, hair salons.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Oligopoly</span><span class="bk">A small number of large, interdependent firms, like automakers, airlines, and smartphone makers, kept few by high barriers to entry.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Monopoly</span><span class="bk">A single firm supplies the entire market with no close substitutes, giving it real price-setting discretion.</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">KEY VOCABULARY</div>
   <p class="kvr"><b>Firm</b> &mdash; a business organization that produces goods or services to earn profits.</p>
   <p class="kvr"><b>Homogeneous</b> &mdash; uniform in nature and indistinguishable from one another.</p>
@@ -1516,6 +1524,7 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+let flOpen = new Set(store.get('flOpen') || []);
 /* ported widgets */
 const OD = {"events": [{"t": "Perfect competition", "w": "A huge number of small firms"}, {"t": "Monopolistic competition", "w": "Many firms, each with a differentiated product"}, {"t": "Oligopoly", "w": "A small number of large, interdependent firms"}], "shown": [2, 0, 1], "done": "That is the order. A single-seller monopoly comes next, at the far end. The fewer the sellers, the more each one can influence the price."};
 let odN = +(store.get('odN') || 0);
@@ -1537,9 +1546,14 @@ function lessonBoot() {
   };
   $('#odReset').onclick = () => { odN = 0; store.set('odN', 0); build(); updateNb(); };
   build(); }
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
 function lessonNbActs() {
-  return [["Put It In Order : How Many Sellers?", odN >= OD.events.length ? 'In order' : `${odN} of ${OD.events.length} placed`]];
+  return [["Put It In Order : How Many Sellers?", odN >= OD.events.length ? 'In order' : `${odN} of ${OD.events.length} placed`], ['Tap to reveal', `${flOpen.size} of 4 cards opened`]];
 }
 
 HASBOOK && bootReader();

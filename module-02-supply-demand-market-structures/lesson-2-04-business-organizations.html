@@ -643,6 +643,14 @@ body.reading-open{overflow:hidden}
   <div class="cm-rev" id="cmRev" hidden>Benefit: shareholders get limited liability, so their personal assets are protected. That is what lets a corporation raise large sums by selling stocks and bonds to thousands of investors at once. Costs: formal governance with boards and executives, heavy disclosure requirements, and often double taxation. The corporation pays tax on its profits, then shareholders pay tax again on dividends.</div>
 </div>
 <div class="card acc" data-book="plate:c4"><div class="label">TRY IT · PICK THE STRUCTURE</div><p class="instr">Which business structure fits each situation best?</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Sole proprietorship</span><span class="bk">One owner, full autonomy, and minimal paperwork, at the cost of unlimited personal liability.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Partnership</span><span class="bk">Two or more owners pool capital and expertise under a formal agreement. Liability is shared, and disagreements can force dissolution.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Corporation</span><span class="bk">A separate legal entity. Shareholders get limited liability, which lets it raise huge capital through stocks and bonds, but it may face double taxation.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">LLC</span><span class="bk">A hybrid with a corporation's limited liability and a partnership's flexibility, usually a pass-through entity that avoids double taxation.</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">KEY VOCABULARY</div>
   <p class="kvr"><b>Autonomy</b> &mdash; the ability to make independent decisions without outside control.</p>
   <p class="kvr"><b>Liability</b> &mdash; a legal or financial obligation a person or business is responsible for.</p>
@@ -1525,6 +1533,7 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+let flOpen = new Set(store.get('flOpen') || []);
 /* ported widgets */
 function lessonBoot() {
   { const el = $('#commitCard');
@@ -1538,9 +1547,14 @@ function lessonBoot() {
     $('#cmReset', el).onclick = () => { s = { text: '', shown: false }; t.value = ''; store.set('commit', s); sync(); updateNb(); };
     sync();
   } }
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
 function lessonNbActs() {
-  return [["Commit, Then Check : Why Give Up Sole Control?", (store.get('commit') || {}).shown ? 'My reason: ' + (store.get('commit').text || '').trim() : ((store.get('commit') || {}).text ? 'Written, not checked' : 'Not tried')]];
+  return [["Commit, Then Check : Why Give Up Sole Control?", (store.get('commit') || {}).shown ? 'My reason: ' + (store.get('commit').text || '').trim() : ((store.get('commit') || {}).text ? 'Written, not checked' : 'Not tried')], ['Tap to reveal', `${flOpen.size} of 4 cards opened`]];
 }
 
 HASBOOK && bootReader();

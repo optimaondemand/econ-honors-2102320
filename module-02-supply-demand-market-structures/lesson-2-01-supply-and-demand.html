@@ -640,6 +640,14 @@ body.reading-open{overflow:hidden}
   <div class="sl-l">Price level: <output id="slOut"></output></div>
   <div class="sl-m" id="slMsg" aria-live="polite"></div>
   <div class="wrow" style="margin-top:10px"><button class="btn ghost small" id="slReset" type="button">Reset</button></div></div>
+<div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Change in quantity demanded</span><span class="bk">Movement along the existing demand curve, caused only by a change in the good's own price.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Change in demand</span><span class="bk">A shift of the entire curve, caused by a determinant other than price: income, tastes, expectations, population, or the price of a substitute or complement.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Shortage</span><span class="bk">Quantity demanded exceeds quantity supplied, which pushes prices up.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Surplus</span><span class="bk">Quantity supplied exceeds quantity demanded, which pushes prices down and clears unsold inventory.</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">KEY VOCABULARY</div>
   <p class="kvr"><b>Supply</b> &mdash; producers' willingness and ability to offer goods and services for sale at different prices.</p>
   <p class="kvr"><b>Demand</b> &mdash; consumers' willingness and ability to purchase goods and services at various prices.</p>
@@ -1511,6 +1519,7 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+let flOpen = new Set(store.get('flOpen') || []);
 /* ported widgets */
 const SL = {"min": 1, "max": 10, "value": 5, "step": 1, "rules": [{"le": 3, "msg": "Price is low: quantity demanded is high but quantity supplied is low. That gap is a shortage — expect upward pressure on price."}, {"ge": 8, "msg": "Price is high: quantity supplied is high but quantity demanded is low. That gap is a surplus — expect downward pressure on price."}, {"msg": "Price is near the middle of the range: quantity demanded and quantity supplied are close to matching — this is close to equilibrium."}]};
 function lessonBoot() {
@@ -1521,9 +1530,14 @@ function lessonBoot() {
   s.oninput = () => { render(); store.set('slV', +s.value); store.set('slMoved', 1); updateNb(); };
   $('#slReset').onclick = () => { s.value = SL.value; store.set('slV', SL.value); store.set('slMoved', 0); render(); updateNb(); };
   render(); }
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
 function lessonNbActs() {
-  return [["Try It : Find Equilibrium", store.get('slMoved') ? 'Set to ' + store.get('slV') : 'Not tried']];
+  return [["Try It : Find Equilibrium", store.get('slMoved') ? 'Set to ' + store.get('slV') : 'Not tried'], ['Tap to reveal', `${flOpen.size} of 4 cards opened`]];
 }
 
 HASBOOK && bootReader();

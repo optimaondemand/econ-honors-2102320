@@ -569,7 +569,17 @@ body.reading-open{overflow:hidden}
 .m2.b4 .g1 .nd{transform:rotate(30deg)}.m2.b4 .g2 .nd{transform:rotate(10deg)}.m2.b4 .g3 .nd{transform:rotate(-20deg)}
 .m2.b5 .gauges{opacity:0}.m2.b5 .sum{opacity:1}.m2.b5 .lab1{opacity:1}
 .m2 .sum text{font-size:17px}
-
+/* flip set (Tap to reveal) */
+.fl{display:grid;gap:10px}
+.fl .fc{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.fl .fc:hover{border-color:var(--acc)}
+.fl .fc .k{display:block;font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--hi-d);margin-bottom:6px}
+.fl .fc .f{display:block;font:900 19px/1.2 var(--head)}
+.fl .fc .bk{display:none;font:15px/1.5 var(--ui);margin-top:8px;color:var(--ink)}
+.fl .fc.on{background:var(--acc-f);border-color:var(--acc)}
+.fl .fc.on .bk{display:block;animation:flipin .45s ease both}
+.fl .fc.on .k{opacity:.5}
+@keyframes flipin{from{opacity:0;transform:rotateX(70deg)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body class="has-audio">
@@ -686,6 +696,14 @@ body.reading-open{overflow:hidden}
   <g class="sum"><text x="300" y="276" text-anchor="middle" class="sm"><tspan class="b" fill="#17603F">Micro:</tspan> one choice  ·  <tspan class="b" fill="#7A5513">Macro:</tspan> millions of choices, added up</text></g>
 </svg>
 <div class="sub"></div><div class="mctl"></div></div>
+<div class="card acc" data-book="plate:c2"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Scarcity</span><span class="bk">There is never enough of everything to satisfy every possible use for it, so every decision involves a trade-off.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Opportunity cost</span><span class="bk">The value of the next-best alternative you gave up to make your choice.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Incentives</span><span class="bk">The financial, social, or personal motivations that push people toward one choice over another.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">The three questions</span><span class="bk">What should be produced? How should it be produced? For whom should it be produced?</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Decision Dissection</h2></div></div>
   <div class="dbl"></div>
@@ -1540,6 +1558,7 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+let flOpen = new Set(store.get('flOpen') || []);
 /* L1 only: the zoomed-out town in the micro/macro mini-lesson (one shop stays lit: the café) */
 function lessonBoot() {
   $$('.m2 .town').forEach(g => {
@@ -1550,8 +1569,15 @@ function lessonBoot() {
     }
     g.innerHTML = h;
   });
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
-
+function lessonNbActs() {
+  return [['Tap to reveal', `${flOpen.size} of 4 cards opened`]];
+}
 
 HASBOOK && bootReader();
 $$('[data-rows]').forEach(rowsWidget);

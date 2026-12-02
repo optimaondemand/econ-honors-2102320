@@ -643,6 +643,14 @@ body.reading-open{overflow:hidden}
   <div class="sl-l">Loaves baked so far: <output id="slOut"></output></div>
   <div class="sl-m" id="slMsg" aria-live="polite"></div>
   <div class="wrow" style="margin-top:10px"><button class="btn ghost small" id="slReset" type="button">Reset</button></div></div>
+<div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
+  <div class="fl" id="fl">
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Marginal cost</span><span class="bk">The added expense of producing one more unit, not the total cost of everything made so far.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Economies of scale</span><span class="bk">Early on, producing more gets cheaper per unit because fixed costs like machinery spread across more output.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Diminishing returns</span><span class="bk">Overtime pay, more worn-out equipment, and cumbersome coordination eventually push marginal cost back up.</span></button>
+    <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">The U-shaped curve</span><span class="bk">Cost falls, bottoms out, then rises. The bottom of the U is where a firm produces most efficiently.</span></button>
+  </div>
+  <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
 <div class="card acc kv" data-book="plate:c4"><div class="label">KEY VOCABULARY</div>
   <p class="kvr"><b>Marginal Cost</b> &mdash; the added expense of producing one more unit of a good or service.</p>
   <p class="kvr"><b>Deployment</b> &mdash; putting resources, technology, or personnel into use.</p>
@@ -1507,6 +1515,7 @@ async function deskPdf(a) {
 }
 $('#nbBtn')?.addEventListener('click', () => notebook());
 
+let flOpen = new Set(store.get('flOpen') || []);
 /* ported widgets */
 const MT = {"pairs": [{"l": "A bakery sells loaf 101 for $3 when it costs $2 to make", "r": "Marginal cost is below the price, so the extra loaf is worth baking."}, {"l": "An airline sells a last-minute seat at a discount", "r": "Fuel and crew are already paid for, so one more passenger adds very little cost."}, {"l": "A streaming service adds a new subscriber", "r": "The content already exists, so the extra cost is close to zero."}, {"l": "A grocery chain stocks one more unit for a promotion", "r": "It weighs that extra cost against expected sales so the deal does not erode its margin."}], "order": [1, 3, 0, 2], "done": "All four matched. In each case the firm is asking one question: what does one more unit cost me?"};
 let mtDone = new Set(store.get('mtDone') || []);
@@ -1538,9 +1547,14 @@ function lessonBoot() {
   s.oninput = () => { render(); store.set('slV', +s.value); store.set('slMoved', 1); updateNb(); };
   $('#slReset').onclick = () => { s.value = SL.value; store.set('slV', SL.value); store.set('slMoved', 0); render(); updateNb(); };
   render(); }
+  { const cards = $$('#fl .fc');
+  const paint = () => cards.forEach((c, i) => { c.classList.toggle('on', flOpen.has(i)); c.setAttribute('aria-expanded', flOpen.has(i)); });
+  cards.forEach((c, i) => c.onclick = () => { flOpen.has(i) ? flOpen.delete(i) : flOpen.add(i); store.set('flOpen', [...flOpen]); paint(); updateNb(); });
+  $('#flReset').onclick = () => { flOpen = new Set(); store.set('flOpen', []); paint(); updateNb(); };
+  paint(); }
 }
 function lessonNbActs() {
-  return [["Match It : Why Can They Do That?", `${mtDone.size} of ${MT.pairs.length} matched`], ["Try It : Run The Bakery'S Numbers", store.get('slMoved') ? 'Set to ' + store.get('slV') : 'Not tried']];
+  return [["Match It : Why Can They Do That?", `${mtDone.size} of ${MT.pairs.length} matched`], ["Try It : Run The Bakery'S Numbers", store.get('slMoved') ? 'Set to ' + store.get('slV') : 'Not tried'], ['Tap to reveal', `${flOpen.size} of 4 cards opened`]];
 }
 
 HASBOOK && bootReader();
