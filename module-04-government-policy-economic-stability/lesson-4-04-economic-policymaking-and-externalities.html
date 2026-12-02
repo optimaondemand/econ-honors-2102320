@@ -638,6 +638,9 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 <div class="sub"></div><div class="mctl"></div></div>
 <div class="card geo-card" data-book="after:c5_1"><div class="label">Region comparison</div><div class="geo-row"><div class="gr"><strong>Florida</strong></div><div class="gc"><span class="gh">Resource Reality</span>Almost no domestic fossil fuel reserves; imports most fuel for electricity; abundant sunlight (the "Sunshine State").</div><div class="gc"><span class="gh">Typical Policy Perspective</span>Strong incentive to expand solar capacity, since the state has little domestic non-renewable resource to protect and a genuine renewable advantage.</div></div><div class="geo-row"><div class="gr"><strong>United States (national)</strong></div><div class="gc"><span class="gh">Resource Reality</span>Highly varied by region: coal (Appalachia), oil and gas (Texas, Gulf Coast), hydropower (Pacific Northwest), wind (Great Plains).</div><div class="gc"><span class="gh">Typical Policy Perspective</span>National policy has to balance sharply different regional interests; a policy that helps a coal state may hurt a wind state, and vice versa.</div></div><div class="geo-row"><div class="gr"><strong>World</strong></div><div class="gc"><span class="gh">Resource Reality</span>Fossil-fuel-rich nations (Saudi Arabia, Russia) versus resource-poor, import-dependent nations; wealthier nations can more easily absorb transition costs than developing ones.</div><div class="gc"><span class="gh">Typical Policy Perspective</span>International climate negotiations are shaped by these unequal starting points, not just differing values about the environment.</div></div></div>
 <div class="card acc" data-book="plate:c5"><div class="label">TRY IT · POSITIVE OR NEGATIVE EXTERNALITY?</div><p class="instr">Classify each scenario as a positive or negative externality.</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c3"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Negative externality</span><span class="fb">A spillover cost that lands on someone outside the transaction, like downstream residents bearing the costs of a factory dumping waste into a river.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Positive externality</span><span class="fb">A spillover benefit, like a new public library or park that benefits far more people than just its direct users.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Pigovian tax</span><span class="fb">A tax that makes the polluter pay something closer to the true social cost.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Price ceiling</span><span class="fb">Set below the market&#x27;s equilibrium point, it creates a shortage: 1970s gasoline price controls produced long lines at the pump.</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Policy in Action</h2></div></div>
   <div class="dbl"></div>
@@ -1518,10 +1521,18 @@ function orderBoot() {
 }
 function lessonBoot() {
   kvBoot();
-  orderBoot();
-}
+  orderBoot(); flipBoot(); }
 function lessonNbActs() {
-  return [['Put it in order: fix the right problem', `${ordN} of ${ORD.events.length} placed in order`]];
+  return [['Put it in order: fix the right problem', `${ordN} of ${ORD.events.length} placed in order`],
+    ['Tap to reveal: externalities and controls', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]];
+}
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
 }
 
 HASBOOK && bootReader();

@@ -635,6 +635,9 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 </svg>
 <div class="sub"></div><div class="mctl"></div></div>
 <div class="card acc" data-book="plate:c4"><div class="label">WHERE DOES THIS BORROWING LAND?</div><p class="instr">The government borrows heavily to fund a multi-decade infrastructure and research investment that raises the economy&#x27;s long-run productive capacity. How would you place this on a spectrum of fiscal risk?</p><div class="rows" data-rows="w2"></div></div>
+<div class="card acc" data-book="plate:c3"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Budget deficit</span><span class="fb">Spending exceeds revenue in a given year, financed by issuing Treasury securities.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Budget surplus</span><span class="fb">Revenue exceeds spending, as in the late 1990s tech-boom years.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">National debt</span><span class="fb">The running total of all past deficits not yet repaid, split between debt held by the public and intragovernmental debt.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Debt-to-GDP ratio</span><span class="fb">A $20 trillion debt against a $25 trillion economy (80%) is far more manageable than the same $20 trillion against a $10 trillion economy (200%).</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Balancing the Books</h2></div></div>
   <div class="dbl"></div>
@@ -1497,10 +1500,17 @@ function kvBoot() {
   KV.forEach(([t, d]) => { const e = document.createElement('div'); e.className = 'gl kv'; const b = document.createElement('b'); b.textContent = t; const s = document.createElement('span'); s.textContent = d; e.appendChild(b); e.appendChild(s); body.appendChild(e); });
 }
 function lessonBoot() {
-  kvBoot();
-}
+  kvBoot(); flipBoot(); }
 function lessonNbActs() {
-  return [];
+  return [['Tap to reveal: deficits and debt', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]];
+}
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
 }
 
 HASBOOK && bootReader();

@@ -635,6 +635,9 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
   <div class="mt-say" id="mtSay"></div>
   <div class="wrow" style="margin-top:10px"><button class="btn ghost small" id="mtReset" type="button">Reset</button></div></div>
 <div class="card acc" data-book="plate:c3"><div class="label">TRY IT · CLASSIFY THE TAX</div><p class="instr">Is each tax progressive, proportional, or regressive?</p><div class="rows" data-rows="w1"></div></div>
+<div class="card acc" data-book="plate:c1"><div class="label">Tap to reveal</div>
+  <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Aggregate demand</span><span class="fb">Fiscal policy works through it: government spending injects purchasing power; taxes remove it.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Expansionary fiscal policy</span><span class="fb">Tax cuts and more spending fight recessions and high unemployment, as with FDR&#x27;s New Deal public-works programs or the 2020-2021 COVID-19 stimulus checks.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Contractionary fiscal policy</span><span class="fb">Higher taxes and less spending fight inflation when demand outpaces what the economy can produce, as debated during the Vietnam-era spending surge of the late 1960s.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Full employment</span><span class="fb">Doesn&#x27;t mean zero unemployment. It means nearly everyone who wants a job at the going wage can find one.</span></button></div>
+  <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>The Power of Fiscal Policy</h2></div></div>
   <div class="dbl"></div>
@@ -1522,10 +1525,18 @@ function matchBoot() {
 }
 function lessonBoot() {
   kvBoot();
-  matchBoot();
-}
+  matchBoot(); flipBoot(); }
 function lessonNbActs() {
-  return [['Match it: policy and purpose', `${mtDone.size} of ${MT.pairs.length} matched`]];
+  return [['Match it: policy and purpose', `${mtDone.size} of ${MT.pairs.length} matched`],
+    ['Tap to reveal: fiscal policy', `${flipSet.size} of ${$$('.flipc').length} cards revealed`]];
+}
+let flipSet = new Set(store.get('flips') || []);
+function flipBoot() {
+  const cards = $$('.flipc'); if (!cards.length) return;
+  const sync = () => cards.forEach((c, i) => { const on = flipSet.has(i); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  cards.forEach((c, i) => c.onclick = () => { flipSet.has(i) ? flipSet.delete(i) : flipSet.add(i); store.set('flips', [...flipSet]); sync(); updateNb(); });
+  $('#flipReset').onclick = () => { flipSet = new Set(); store.set('flips', []); sync(); updateNb(); };
+  sync();
 }
 
 HASBOOK && bootReader();
