@@ -704,6 +704,7 @@ body.reading-open{overflow:hidden}
     <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">The three questions</span><span class="bk">What should be produced? How should it be produced? For whom should it be produced?</span></button>
   </div>
   <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
+<figure data-book="fig:c1_1"><img src="img/gas-rationing-wagons.jpg" alt="Boys pulling wagons loaded with grocery bags outside a grocery store window with hand-lettered price signs." width="1024" height="753"><figcaption>Boys use their wagons to carry groceries home in Greenbelt, Maryland, in November 1942. The photo&#x27;s caption card says tire scarcity and gasoline rationing had cut grocery delivery. <em>Look for: what a limited supply of gasoline and tires did to an ordinary errand.</em><br><small style="color:#6b665c">Ann Rosener, Office of War Information, 1942. Library of Congress.</small></figcaption></figure>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Decision Dissection</h2></div></div>
   <div class="dbl"></div>
@@ -945,15 +946,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1478,7 +1481,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''

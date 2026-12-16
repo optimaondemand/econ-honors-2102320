@@ -788,6 +788,8 @@ body.reading-open{overflow:hidden}
     <button class="fc" type="button" aria-expanded="false"><span class="k">TAP TO REVEAL</span><span class="f">Cost-benefit analysis and utility</span><span class="bk">Cost-benefit analysis weighs what is gained against what is lost. Utility is the satisfaction a choice gives, and different utility explains why two people facing the same trade-off can choose differently.</span></button>
   </div>
   <div class="wrow" style="margin-top:12px"><button class="btn ghost small" id="flReset" type="button">Reset all cards</button></div></div>
+<figure data-book="fig:c1_1"><img src="img/giant-food-store.jpg" alt="A woman and two girls stand at a grocery counter beside a cart of canned goods, the woman reading a slip of paper." width="1004" height="1024"><figcaption>Shoppers at a Giant Food Store, a self-service market in Washington, D.C., in June or July 1942. <em>Look for: everything on a grocery shelf was made with land, labor, and capital that could have gone to something else.</em><br><small style="color:#6b665c">Marjory Collins, Farm Security Administration, 1942. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c3_1"><img src="img/trip-necessary-poster.jpg" alt="A World War II poster: crowded train car, large white text asking &#x27;Is your trip necessary?&#x27;" width="1280" height="1806"><figcaption>A World War II poster (1941-1945) asked Americans whether a trip was truly needed, because needless travel &quot;interferes with the war effort.&quot; <em>Look for: what a traveler gives up by staying home, and what the country gains.</em><br><small style="color:#6b665c">Office of Defense Transportation poster, 1941-1945. National Archives, via Wikimedia Commons (NARA 513810).</small></figcaption></figure>
 </section><section class="step" data-step="4">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Reel Choices and the PPC</h2></div></div>
   <div class="dbl"></div>
@@ -809,7 +811,7 @@ body.reading-open{overflow:hidden}
   <div class="outbox" id="deskOut-0"></div>
   <div class="wrow"><button class="btn" id="deskCopy-0">&#128203; Copy my response</button><button class="btn ghost" id="deskPdf-0">&#11015; Download as PDF</button><span class="note" id="deskNote-0" style="margin:0"></span></div></div></div>
 </div>
-<div class="card acc desk" id="desk-1">
+  <div class="card acc desk" id="desk-1">
   <div class="desk-head"><div class="pts"><b>20</b>POINTS</div><div><div class="label" style="margin-bottom:6px">Assignment · Supplementary Assignment: Reading and Analyzing the Production Possibilities Curve</div><h3 style="font-size:26px">Reading and Analyzing the Production Possibilities Curve</h3></div></div>
   <p style="margin:14px 0 6px">Lesson 1.02 introduced the Production Possibilities Curve (PPC) as one line of vocabulary. This assignment asks you to actually read one — to look at a real PPC diagram and use it to reason about efficiency, scarcity, and opportunity cost the way an economist would, rather than just defining the term.</p>
   <p style="margin:0 0 6px"><b>Focus question:</b> <i>What does the shape and position of a production possibilities curve reveal about scarcity, efficiency, and opportunity cost?</i></p>
@@ -1054,15 +1056,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1587,7 +1591,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''
