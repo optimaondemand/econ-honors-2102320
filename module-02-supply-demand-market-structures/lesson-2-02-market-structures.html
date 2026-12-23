@@ -673,6 +673,10 @@ body.reading-open{overflow:hidden}
   <p class="kvr"><b>Optimize</b> &mdash; to make the most efficient use of resources to achieve a desired outcome.</p>
   <p class="kvr"><b>Stakeholder</b> &mdash; any individual or group with an interest in, or affected by, a business's actions.</p>
   <p class="kvr"><b>Foster</b> &mdash; to encourage the growth or success of something.</p></div>
+<figure data-book="fig:c1_1"><img src="img/wheat-to-elevator.jpg" alt="A truck loaded with grain drives away down a long gravel road across flat farmland." width="947" height="717"><figcaption>A farmer hauls wheat to a grain elevator near Grenora, North Dakota, in August 1941. <em>Look for: one farmer&#x27;s load, one among very many, with no power to set the price.</em><br><small style="color:#6b665c">Marion Post Wolcott, Farm Security Administration, 1941. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c2_1"><img src="img/beauty-salon.jpg" alt="Women sit under rows of hair dryers in a beauty salon while stylists attend to them." width="560" height="433"><figcaption>The beauty salon of the Crowley-Milner department store in Detroit, in July 1941. <em>Look for: a service that could set itself apart by comfort and style, not only price.</em><br><small style="color:#6b665c">Arthur S. Siegel, Office of War Information, 1941. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c3_1"><img src="img/airliner-boarding.jpg" alt="Workers and passengers stand beside the tail of a silver propeller airliner with steps at its door." width="937" height="691"><figcaption>Passengers board an airliner at the Washington, D.C., municipal airport in July 1941. <em>Look for: how much equipment it takes just to enter this business.</em><br><small style="color:#6b665c">Jack Delano, Farm Security Administration, 1941. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c4_1"><img src="img/bosses-of-the-senate.jpg" alt="Cartoon: giant money-bag figures labeled as trusts tower over tiny senators at their desks." width="602" height="419"><figcaption>&quot;The Bosses of the Senate,&quot; a cartoon by Joseph Keppler in the magazine Puck, 1889. The giant figures are labeled as trusts. <em>Look for: who the cartoonist thinks holds the power when one group controls a market.</em><br><small style="color:#6b665c">Joseph Keppler, Puck, 1889. Library of Congress.</small></figcaption></figure>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>The Competition Spectrum</h2></div></div>
   <div class="dbl"></div>
@@ -911,15 +915,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1444,7 +1450,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''
