@@ -573,6 +573,13 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 .plate .card.geo-card{break-inside:auto}
 .gl.kv{grid-template-columns:1fr}
 .glh.kvh{margin-top:18px}
+
+.flow .bfig.vcall{background:var(--card);border:1px solid var(--line);border-top:4px solid #B4832A;border-radius:10px;padding:12px 14px;overflow:hidden}
+.flow .bfig.vcall .vc-k{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7A5513;margin-bottom:8px}
+.flow .bfig.vcall img{float:left;width:36%;max-height:calc((var(--H) - var(--T) - var(--B)) * .46);object-fit:contain;margin:0 14px 6px 0;border-radius:3px}
+.flow .bfig.vcall h4{margin:0 0 4px;font-size:20px;font-weight:600}
+.flow .bfig.vcall p{margin:0 0 6px;font-size:14.5px;line-height:1.45;text-indent:0}
+.flow .bfig.vcall figcaption{clear:both;font:12px/1.4 system-ui,sans-serif;color:#55514A;margin-top:6px}
 </style>
 </head>
 <body class=" has-audio">
@@ -638,6 +645,10 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 <div class="card acc" data-book="plate:c1"><div class="label">Tap to reveal</div>
   <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Aggregate demand</span><span class="fb">Fiscal policy works through it: government spending injects purchasing power; taxes remove it.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Expansionary fiscal policy</span><span class="fb">Tax cuts and more spending fight recessions and high unemployment, as with FDR&#x27;s New Deal public-works programs or the 2020-2021 COVID-19 stimulus checks.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Contractionary fiscal policy</span><span class="fb">Higher taxes and less spending fight inflation when demand outpaces what the economy can produce, as debated during the Vietnam-era spending surge of the late 1960s.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Full employment</span><span class="fb">Doesn&#x27;t mean zero unemployment. It means nearly everyone who wants a job at the going wage can find one.</span></button></div>
   <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
+<figure data-book="fig:c1_1"><img src="img/wpa-gymnasium.jpg" alt="A large red wooden gymnasium building with a gabled entrance under a clear sky." width="1024" height="545"><figcaption>Workers of the Works Progress Administration, a New Deal program, built this gymnasium in Washington, Arkansas, in 1940. It was photographed in 2020. <em>Look for: government spending that paid workers and left a building behind.</em><br><small style="color:#6b665c">Carol M. Highsmith, 2020. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c2_1"><img src="img/freeway-interchange.jpg" alt="An aerial view of a freeway interchange with roads stacked on four levels in the middle of a city." width="929" height="752"><figcaption>A four-level freeway interchange in Los Angeles, seen from the air. <em>Look for: how much land and concrete a highway system takes, and how many trips it can carry.</em><br><small style="color:#6b665c">Historic American Engineering Record. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c3_1"><img src="img/income-tax.jpg" alt="A man at a desk fills out a form headed Your Income Tax while a woman leans over his shoulder." width="796" height="710"><figcaption>A New Mexico cattleman and his wife fill out their income tax form in February 1943. <em>Look for: a direct tax, figured and paid by the earner.</em><br><small style="color:#6b665c">John Collier Jr., Office of War Information, 1943. Library of Congress.</small></figcaption></figure>
+<figure class="vcall" id="call-franklin-roosevelt" data-book="fig:c1_1"><div class="vc-k">Figure &middot; FRANK-lin ROH-zuh-velt</div><img src="img/roosevelt.jpg" alt="Portrait of a man with slicked-back hair in a dark suit and tie." width="960" height="1130"><h4>Franklin D. Roosevelt</h4><p>Franklin D. Roosevelt (1882 to 1945) was born in Hyde Park, New York. He served in the New York Senate and as assistant secretary of the Navy. In 1921 a disease, diagnosed as polio, left him unable to walk without help. He still became governor of New York and, in 1933, president, in the worst years of the Great Depression. His New Deal put people to work on public projects, added new rules for banks and stocks, and created Social Security. He was elected four times and led the country through most of World War II. He died in April 1945.</p><figcaption>Elias Goldensky, 1933. Library of Congress, via Wikimedia Commons.</figcaption></figure>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>The Power of Fiscal Policy</h2></div></div>
   <div class="dbl"></div>
@@ -880,15 +891,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1413,7 +1426,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''

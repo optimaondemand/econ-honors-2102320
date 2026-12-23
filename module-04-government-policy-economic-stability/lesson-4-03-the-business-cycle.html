@@ -575,6 +575,13 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 .plate .card.geo-card{break-inside:auto}
 .gl.kv{grid-template-columns:1fr}
 .glh.kvh{margin-top:18px}
+
+.flow .bfig.vcall{background:var(--card);border:1px solid var(--line);border-top:4px solid #B4832A;border-radius:10px;padding:12px 14px;overflow:hidden}
+.flow .bfig.vcall .vc-k{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7A5513;margin-bottom:8px}
+.flow .bfig.vcall img{float:left;width:36%;max-height:calc((var(--H) - var(--T) - var(--B)) * .46);object-fit:contain;margin:0 14px 6px 0;border-radius:3px}
+.flow .bfig.vcall h4{margin:0 0 4px;font-size:20px;font-weight:600}
+.flow .bfig.vcall p{margin:0 0 6px;font-size:14.5px;line-height:1.45;text-indent:0}
+.flow .bfig.vcall figcaption{clear:both;font:12px/1.4 system-ui,sans-serif;color:#55514A;margin-top:6px}
 </style>
 </head>
 <body class=" has-audio">
@@ -646,6 +653,9 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
   <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Peak</span><span class="fb">Highest point of activity; full employment and strong revenue, but inflationary pressure and bottlenecks building underneath.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Contraction</span><span class="fb">Demand falls, production cuts back, unemployment rises. Two straight quarters of negative GDP growth defines a recession.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Trough</span><span class="fb">The low point. Painful, but excesses clear out and conditions form for renewed growth.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Expansion</span><span class="fb">GDP rises, unemployment falls, confidence returns, until the economy runs hot enough to head toward the next peak.</span></button></div>
   <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
 <div class="card acc" data-book="plate:c1"><div class="label">SORT IT · WHICH PHASE?</div><p class="instr">Decide which phase of the business cycle each description fits.</p><div class="rows" data-rows="w1"></div></div>
+<figure data-book="fig:c1_1"><img src="img/unemployed-men.jpg" alt="A long line of men in hats sits along a low wall beside a large stone building." width="930" height="712"><figcaption>Men without work sit on the sunny side of the San Francisco Public Library in February 1937. <em>Look for: what a weak economy looks like when the numbers are people.</em><br><small style="color:#6b665c">Dorothea Lange, Farm Security Administration, 1937. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c2_1"><img src="img/old-age-pensioners.jpg" alt="An older man and woman stand side by side in a room with a framed portrait and family pictures." width="681" height="915"><figcaption>Mr. and Mrs. Arthur Bertland, who lived on an old age pension, at home in Penfield, Georgia, in November 1941. <em>Look for: people on a fixed income. What happens to them when prices rise?</em><br><small style="color:#6b665c">Jack Delano, Farm Security Administration, 1941. Library of Congress.</small></figcaption></figure>
+<figure class="vcall" id="call-paul-volcker" data-book="fig:c3_1"><div class="vc-k">Figure &middot; PAWL VOHL-kur</div><img src="img/volcker.jpg" alt="A bald man with glasses speaks and gestures with one hand." width="658" height="1003"><h4>Paul Volcker</h4><p>Paul Volcker (1927 to 2019) was born in Cape May, New Jersey, and studied economics at Princeton and Harvard. He worked at the Treasury, at a large bank, and as head of the Federal Reserve Bank of New York. In 1979 President Jimmy Carter chose him to lead the Federal Reserve. Prices were rising very fast. Volcker slowed the growth of money and let interest rates climb above 15 percent. A hard recession followed, and many people lost their jobs. Inflation then fell sharply. President Ronald Reagan appointed him to a second term, and he served until 1987.</p><figcaption>Chick Harrity, U.S. News &amp; World Report, 1983. Library of Congress.</figcaption></figure>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Cycles of Change</h2></div></div>
   <div class="dbl"></div>
@@ -885,15 +895,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1418,7 +1430,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''
