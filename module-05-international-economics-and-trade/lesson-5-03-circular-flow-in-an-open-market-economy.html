@@ -596,7 +596,7 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 .flowrow .fa{font:700 20px var(--ui);color:var(--hi-d)}
 </style>
 </head>
-<body class="">
+<body class=" has-audio">
 
 <div class="oao"><div class="wrap">
   <img src="https://raw.githubusercontent.com/optimaondemand/optima-assets/eeb0b335630058906d52f478028361d352253a93/images/Optima%20Final%20Circle%20-%20Owl%20Only.png" alt="Optima Academy">
@@ -661,6 +661,10 @@ ol.ord-line .ow-when{display:block;font-size:13px;color:var(--acc);margin-top:2p
 <div class="card acc" data-book="plate:c4"><div class="label">Tap to reveal</div>
   <div class="flipg"><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Factor market</span><span class="fb">Where households sell land, labor, capital, and entrepreneurship to firms, and earn wages, rent, interest, and profit in return.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Product market</span><span class="fb">Where households spend the income they earned to buy the goods and services that firms produce.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Financial institutions</span><span class="fb">The connector. Banks collect household savings and channel them to firms and governments that need capital.</span></button><button type="button" class="flipc" aria-pressed="false"><span class="fk">Tap to reveal</span><span class="ff">Exchange rate</span><span class="fb">The price of one country's money in terms of another's. With trade policy, it shapes how large the trade flows are and which way they run.</span></button></div>
   <div class="wrow"><button class="btn ghost small" id="flipReset" type="button">Reset all cards</button></div></div>
+<figure data-book="fig:c1_1"><img src="img/alexandria-farmers-market.jpg" alt="Shoppers choose from a large pile of peaches at an outdoor market stall." width="1024" height="683"><figcaption>A seller and a customer at the Old Town Farmers&#x27; Market in Alexandria, Virginia, in 2016. <em>Look for: the goods changing hands. Is this the product market or the factor market?</em><br><small style="color:#6b665c">Carol M. Highsmith, 2016. Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c2_1"><img src="img/glenwood-viaduct.jpg" alt="An aerial view of a highway running beside a river through a steep canyon." width="1024" height="683"><figcaption>Interstate 70 and the Glenwood Canyon Viaduct near Glenwood Springs, Colorado, in 2016. <em>Look for: the highway. Who paid to build it, and who gets to use it?</em><br><small style="color:#6b665c">Carol M. Highsmith, 2016. Gates Frontiers Fund Colorado Collection, Library of Congress.</small></figcaption></figure>
+<figure data-book="fig:c3_1"><img src="img/bls-bank-teller.jpg" alt="A customer counts bills at a bank counter while a teller looks on from behind a glass partition." width="1055" height="704"><figcaption>A bank teller at work in 1992. <em>Look for: the money at the counter. Where can household savings go after they reach a bank?</em><br><small style="color:#6b665c">Bureau of Labor Statistics, 1992.</small></figcaption></figure>
+<figure data-book="fig:c4_1"><img src="img/miami-container-port.jpg" alt="An aerial view of a port with cranes and stacks of shipping containers, with high-rise buildings behind." width="1024" height="683"><figcaption>The shipping-container port in Miami, Florida, in 2020. <em>Look for: the cranes and containers. Which might hold exports, and which imports?</em><br><small style="color:#6b665c">Carol M. Highsmith, 2020. Library of Congress.</small></figcaption></figure>
 </section><section class="step" data-step="2">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>Follow the Flow</h2></div></div>
   <div class="dbl"></div>
@@ -898,15 +902,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1431,7 +1437,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''
