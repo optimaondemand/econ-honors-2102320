@@ -668,6 +668,7 @@ body.reading-open{overflow:hidden}
   <p class="kvr"><b>Replicate</b> &mdash; to copy or reproduce something, aiming for the same results.</p>
   <p class="kvr"><b>Precedence</b> &mdash; being considered more important or prioritized over something else.</p>
   <p class="kvr"><b>Prestige</b> &mdash; the respect or high status that comes from success, quality, or reputation.</p></div>
+<figure data-book="fig:c1_1"><img src="img/grocery-window-bath.jpg" alt="A First National Stores grocery window covered in large hand-painted price signs, with shoppers at the door and parked cars." width="940" height="695"><figcaption>Price signs cover the window of a grocery store in Bath, Maine, in December 1940. <em>Look for: a chain store competing for customers by price.</em><br><small style="color:#6b665c">Jack Delano, Farm Security Administration, 1940. Library of Congress.</small></figcaption></figure>
 </section><section class="step" data-step="3">
   <div class="parthead"><div><div class="kicker"><i class="pnum">3</i>Your Turn</div><h2>The Price is Right?</h2></div></div>
   <div class="dbl"></div>
@@ -904,15 +905,17 @@ $$('#checkin .opt').forEach(o => o.onclick = () => { store.set('checkin', +o.dat
 
 /* ---------- rows widget: sort / match / name it (prompts, options, hints and feedback from the source) ---------- */
 const rowState = store.get('rows') || {};
+/* a row's `correct` is one index, or a list of indexes when the source accepts more than one answer */
+const rowOk = (r, a) => Array.isArray(r.correct) ? r.correct.includes(a) : a === r.correct;
 function rowsWidget(el) {
   const key = el.dataset.rows, W = CFG.widgets[key]; const st = rowState[key] = rowState[key] || {};
   function draw() {
     el.innerHTML = W.rows.map((r, i) => {
-      const a = st[i], ok = a === r.correct, cls = a == null ? '' : ok ? 'ok' : 'no';
+      const a = st[i], ok = rowOk(r, a), cls = a == null ? '' : ok ? 'ok' : 'no';
       return `<div class="row ${cls}" data-i="${i}"><p class="rp">${r.prompt}</p><div class="ro">${r.opts.map((o, k) => `<button data-k="${k}" class="${a === k ? 'sel' : ''}">${o}</button>`).join('')}</div><div class="why">${a == null ? '' : ok ? '&#10003; ' + r.fb : '&#8635; ' + r.hint}</div></div>`;
     }).join('') + `<div class="tally"></div>`;
     $$('.ro button', el).forEach(b => b.onclick = () => { const i = +b.closest('.row').dataset.i; st[i] = +b.dataset.k; store.set('rows', rowState); draw(); updateNb(); });
-    const right = W.rows.filter((r, i) => st[i] === r.correct).length, tried = Object.keys(st).length;
+    const right = W.rows.filter((r, i) => rowOk(r, st[i])).length, tried = Object.keys(st).length;
     $('.tally', el).textContent = tried ? `${right} of ${W.rows.length} right` + (right === W.rows.length ? '. All done.' : '') : '';
   }
   draw();
@@ -1437,7 +1440,7 @@ function nbData() {
     checkin: CFG.checkin && v != null ? [CFG.checkin.q, CFG.checkin.opts[v].label] : null,
     slots: HASBOOK ? Object.entries(SLOTS).map(([slot, [chs, q]]) => ({ title: (chs.length > 1 ? 'Chapters ' : 'Chapter ') + chs.map(chNum).join(' and ') + ': ' + chs.map(chTitle).join('; '), q, a: (ans[slot] || '').trim(), marks: H.filter(h => chs.includes(h.ch)) })) : [],
     words: Object.entries(savedWords),
-    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => st[i] === r.correct).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
+    acts: Object.entries(CFG.widgets || {}).map(([k, W]) => { const st = rowState[k] || {}; const right = W.rows.filter((r, i) => rowOk(r, st[i])).length; return [W.title, `${right} of ${W.rows.length} right` + (Object.keys(st).length ? '' : ' (not tried)')]; }).concat(typeof lessonNbActs === 'function' ? lessonNbActs() : []),
     minis: Object.entries(CFG.minis || {}).map(([k, M]) => [M.title, miniSeen.has(k) ? 'Watched to the end' : 'Not finished']),
     desks: ASG.map((D, a) => [D.title, D.steps.map((s, i) => [`${i + 1}. ${s.title}`, dAns(a, i).trim()])]),
     keep: $('.keep p')?.textContent || ''
